@@ -6,22 +6,8 @@ Study Cafe Finder HK helps students in Hong Kong find a café that works for stu
 
 Built with Express, MongoDB (official driver), EJS and cookie-session. There is also a RESTful API for cafés.
 
-## 2. Group info
 
-**Group no. 87**
-
-Lok Kai Chun | 13877806 | Backend Lead: Server wiring, sessions, middleware, startup, REST API routes
-MOHAMED IMRAN Mohamed Maheen | 13766356 | Backend Developer: Database layer, validation, aggregation, password hashing, search filters, HK data
-
-Limbu Yunchho | 13880269 | UI/ styling: Full stylesheet, responsive breakpoints, region→district filter
-Rohan Roka | 13511636 | Ui/styling: Shared nav, footer, café form, district dropdown, end-to-end testing
-
-Albin Gurung | 13872558 | Frontend Developer: Café cards, detail page, forms, filter UI, pagination
-Lam Chun Hei | 13873912 | Frontend Developer: Login, sign-up, moderation table, dashboard
-
-
-
-## 3. Project file intro
+## 2. Project file intro
 
 ## server.js
 
