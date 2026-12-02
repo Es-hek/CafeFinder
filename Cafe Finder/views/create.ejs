@@ -1,0 +1,4 @@
+<%- include('partials/head', { title: 'Add café' }) %>
+<h1>Add a café</h1>
+<%- include('partials/form', { action: '/create', submitLabel: 'Create café', cafe, error }) %>
+<%- include('partials/foot') %>

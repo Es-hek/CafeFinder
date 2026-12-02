@@ -1,0 +1,39 @@
+<%- include('partials/head', { title: 'Moderate reviews' }) %>
+<h1>Moderate reviews <span class="muted small"><%= reviews.length %> shown</span></h1>
+<div class="tabs">
+  <a class="<%= status === '' ? 'active' : '' %>" href="/admin/reviews">All</a>
+  <a class="<%= status === 'visible' ? 'active' : '' %>" href="/admin/reviews?status=visible">Visible</a>
+  <a class="<%= status === 'hidden' ? 'active' : '' %>" href="/admin/reviews?status=hidden">Hidden</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Café</th><th>Student</th><th>Rating</th><th>Comment</th><th>Date</th><th>Status</th><th class="end">Actions</th></tr></thead>
+    <tbody>
+      <% for (const r of reviews) { %>
+        <tr class="<%= r.status === 'hidden' ? 'is-hidden' : '' %>">
+          <td><a class="strong" href="/details?_id=<%= r.cafeId %>#reviews"><%= r.cafeName %></a></td>
+          <td><%= r.username %></td>
+          <td><span class="stars"><%= stars(r.rating) %></span></td>
+          <td class="comment"><%= r.comment || '—' %></td>
+          <td class="small"><%= fmtDate(r.createdAt) %></td>
+          <td><span class="badge <%= r.status === 'hidden' ? 'hidden' : 'developer' %>"><%= r.status %></span></td>
+          <td class="end">
+            <form action="/admin/review/status" method="POST">
+              <input type="hidden" name="_id" value="<%= r._id %>">
+              <input type="hidden" name="status" value="<%= r.status === 'hidden' ? 'visible' : 'hidden' %>">
+              <input type="hidden" name="back" value="<%= here %>">
+              <button class="btn btn-ghost btn-sm" type="submit"><%= r.status === 'hidden' ? 'Show' : 'Hide' %></button>
+            </form>
+            <form action="/review/delete" method="POST" data-msg="Delete this review permanently?" onsubmit="return confirm(this.dataset.msg)">
+              <input type="hidden" name="_id" value="<%= r._id %>">
+              <input type="hidden" name="back" value="<%= here %>">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+      <% if (!reviews.length) { %><tr><td colspan="7" class="muted">No reviews yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/foot') %>

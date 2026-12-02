@@ -1,0 +1,135 @@
+<%- include('partials/head', { title: page === 'favourites' ? 'My favourites' : (role === 'developer' ? 'My cafés' : 'Find cafés') }) %>
+<div class="page-head">
+  <h1><%= page === 'favourites' ? 'My favourites' : (role === 'developer' ? 'My cafés' : 'Find a study-friendly café') %> <span class="muted small"><%= result.total %> found</span></h1>
+  <% if (role === 'developer') { %>
+    <div class="actions">
+      <a class="btn btn-primary" href="/create">+ Add café</a>
+    </div>
+  <% } %>
+</div>
+
+<% if (role === 'developer') { %>
+  <div class="banner"><span>You only see the cafés <b>you</b> added. Other developers cannot see or edit them; students and visitors can view them (read-only).</span></div>
+<% } %>
+
+<form action="/list" method="GET" class="card filters">
+  <% if (q.fav === '1') { %><input type="hidden" name="fav" value="1"><% } %>
+  <label class="span2">Keyword
+    <input name="keyword" value="<%= q.keyword || '' %>" placeholder="Name, address or description…">
+  </label>
+  <label>District
+    <select name="district" id="district">
+      <option value="">All districts</option>
+      <%- include('partials/districtOptions', { selected: q.district }) %>
+    </select>
+  </label>
+
+  <label>Min. seats <input name="minSeats" type="number" min="0" value="<%= q.minSeats || '' %>" placeholder="e.g. 30"></label>
+  <label>Wi-Fi
+    <select name="wifi"><option value="">Any</option><option value="yes" <%= q.wifi === 'yes' ? 'selected' : '' %>>Free Wi-Fi</option></select>
+  </label>
+  <label>Power sockets
+    <select name="sockets">
+      <option value="">Any</option>
+      <option value="some" <%= q.sockets === 'some' ? 'selected' : '' %>>Some or plenty</option>
+      <option value="many" <%= q.sockets === 'many' ? 'selected' : '' %>>Plenty</option>
+    </select>
+  </label>
+  <label>Noise level
+    <select name="noise">
+      <option value="">Any</option>
+      <option value="quiet" <%= q.noise === 'quiet' ? 'selected' : '' %>>Quiet only</option>
+      <option value="moderate" <%= q.noise === 'moderate' ? 'selected' : '' %>>Moderate or quieter</option>
+    </select>
+  </label>
+
+  <label>Min. rating
+    <select name="minRating">
+      <option value="">Any</option>
+      <% for (const r of ['3', '4', '4.5']) { %><option value="<%= r %>" <%= q.minRating === r ? 'selected' : '' %>><%= r %>★ and up</option><% } %>
+    </select>
+  </label>
+  <label>Open at <input type="time" name="openAt" value="<%= q.openAt || '' %>"></label>
+
+  <label>Sort by
+    <select name="sort">
+      <% for (const [k, t] of [['name','Name'],['rating','Rating'],['seats','Seats'],['district','District']]) { %>
+        <option value="<%= k %>" <%= result.sort === k ? 'selected' : '' %>><%= t %></option>
+      <% } %>
+    </select>
+  </label>
+  <label>Order
+    <select name="order"><option value="asc">Ascending</option><option value="desc" <%= result.order === 'desc' ? 'selected' : '' %>>Descending</option></select>
+  </label>
+  <div class="actions end">
+    <a class="btn btn-ghost" href="<%= q.fav === '1' ? '/list?fav=1' : '/list' %>">Reset</a>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>
+</form>
+
+<% if (result.items.length) { %>
+  <div class="cafes">
+    <% for (const c of result.items) { const isFav = myFavs.has(String(c._id)); %>
+      <article class="cafe">
+        <div class="cafe-top">
+          <div>
+            <h3><a href="/details?_id=<%= c._id %>"><%= c.name %></a></h3>
+            <div class="muted small"><%= c.district %></div>
+          </div>
+          <% if (role === 'student') { %>
+            <form action="/favourite" method="POST" class="fav">
+              <input type="hidden" name="cafeId" value="<%= c._id %>">
+              <input type="hidden" name="back" value="<%= here %>">
+              <button class="heart <%= isFav ? 'on' : '' %>" type="submit"
+                      aria-label="<%= isFav ? 'Remove from favourites' : 'Save to favourites' %>"
+                      title="<%= isFav ? 'Remove from favourites' : 'Save to favourites' %>">♥</button>
+            </form>
+          <% } %>
+        </div>
+
+        <div class="rating">
+          <% if (c.ratingCount > 0) { %>
+            <span class="stars" aria-hidden="true"><%= stars(c.ratingAvg) %></span>
+            <b><%= Number(c.ratingAvg).toFixed(1) %></b>
+            <span class="muted small">(<%= c.ratingCount %> review<%= c.ratingCount === 1 ? '' : 's' %>)</span>
+          <% } else { %><span class="muted small">No reviews yet</span><% } %>
+        </div>
+
+        <div class="tags">
+          <span class="tag <%= c.wifi ? 'good' : 'off' %>"><%= c.wifi ? 'Wi-Fi' : 'No Wi-Fi' %></span>
+          <span class="tag <%= c.sockets === 'none' ? 'off' : 'good' %>"><%= SOCKETS[c.sockets] %></span>
+          <span class="tag noise-<%= c.noise %>"><%= NOISE[c.noise] %></span>
+        </div>
+
+        <div class="meta">
+          <span><%= c.opensAt %>–<%= c.closesAt %></span>
+          <span><%= c.seats %> seats</span>
+        </div>
+
+        <div class="cafe-foot actions">
+          <a class="btn btn-ghost btn-sm" href="/details?_id=<%= c._id %>">View &amp; reviews</a>
+          <% if (role === 'developer') { %>
+            <a class="btn btn-ghost btn-sm" href="/edit?_id=<%= c._id %>">Edit</a>
+            <form action="/delete" method="POST" data-msg="Delete <%= c.name %> and all of its reviews?" onsubmit="return confirm(this.dataset.msg)">
+              <input type="hidden" name="_id" value="<%= c._id %>">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </div>
+      </article>
+    <% } %>
+  </div>
+  <% if (result.pages > 1) { %>
+    <div class="pager">
+      <% if (result.page > 1) { %><a class="btn btn-ghost btn-sm" href="<%= pageUrl(result.page - 1) %>">← Prev</a><% } %>
+      <span>Page <%= result.page %> of <%= result.pages %></span>
+      <% if (result.page < result.pages) { %><a class="btn btn-ghost btn-sm" href="<%= pageUrl(result.page + 1) %>">Next →</a><% } %>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="card center">
+    <p><%= page === 'favourites' ? 'You have not saved any favourites yet (or none match these filters).' : (role === 'developer' ? 'You have no cafés here yet (or none match these filters).' : 'No cafés match these filters. Try relaxing one of them.') %></p>
+    <% if (role === 'developer') { %><a class="btn btn-primary" href="/create">+ Add your first café</a><% } else { %><a class="btn btn-primary" href="/list">Show all cafés</a><% } %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

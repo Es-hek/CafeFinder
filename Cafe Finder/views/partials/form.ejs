@@ -1,0 +1,61 @@
+<% /* expects: action, submitLabel, cafe, error */ %>
+<% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+<form action="<%= action %>" method="POST" class="card form">
+  <% if (cafe._id) { %><input type="hidden" name="_id" value="<%= cafe._id %>"><% } %>
+  <h2 class="form-h">Basics</h2>
+  <div class="grid">
+    <label class="span2">Café name *
+      <input name="name" required maxlength="80" value="<%= cafe.name || '' %>" placeholder="e.g. Harbour Study Lounge">
+    </label>
+    <label>District *
+      <select name="district" required>
+        <option value="" disabled <%= cafe.district ? '' : 'selected' %>>Choose a Hong Kong district…</option>
+        <%- include('districtOptions', { selected: cafe.district }) %>
+      </select>
+    </label>
+    <label>Seats *
+      <input name="seats" type="number" min="0" max="1000" step="1" required value="<%= cafe.seats ?? '' %>">
+    </label>
+    <label class="span2">Address
+      <input name="address" value="<%= cafe.address || '' %>" placeholder="Street, building">
+    </label>
+    <label>Phone
+      <input name="phone" value="<%= cafe.phone || '' %>" placeholder="2521 0001">
+    </label>
+    <label class="span4">Description
+      <textarea name="description" rows="2" maxlength="300" placeholder="What makes it good (or bad) for studying?"><%= cafe.description || '' %></textarea>
+    </label>
+  </div>
+
+  <h2 class="form-h">Study features</h2>
+  <div class="grid">
+    <label class="check">
+      <input type="checkbox" name="wifi" value="true" <%= (cafe.wifi === true || cafe.wifi === 'true') ? 'checked' : '' %>> Free Wi-Fi
+    </label>
+    <label>Power sockets
+      <select name="sockets">
+        <% for (const [k, t] of Object.entries(SOCKETS)) { %><option value="<%= k %>" <%= cafe.sockets === k ? 'selected' : '' %>><%= t %></option><% } %>
+      </select>
+    </label>
+    <label>Noise level
+      <select name="noise">
+        <% for (const [k, t] of Object.entries(NOISE)) { %><option value="<%= k %>" <%= cafe.noise === k ? 'selected' : '' %>><%= t %></option><% } %>
+      </select>
+    </label>
+    <label>Price range
+      <select name="priceRange">
+        <% for (const [k, t] of Object.entries(PRICE)) { %><option value="<%= k %>" <%= String(cafe.priceRange) === k ? 'selected' : '' %>><%= t %></option><% } %>
+      </select>
+    </label>
+    <label>Opens at *
+      <input type="time" name="opensAt" required value="<%= cafe.opensAt || '09:00' %>">
+    </label>
+    <label>Closes at * <small class="muted">(after midnight is fine)</small>
+      <input type="time" name="closesAt" required value="<%= cafe.closesAt || '21:00' %>">
+    </label>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit"><%= submitLabel %></button>
+    <a class="btn btn-ghost" href="/list">Cancel</a>
+  </div>
+</form>

@@ -1,0 +1,30 @@
+<%- include('partials/head', { title: 'Sign up' }) %>
+<div class="login-wrap">
+  <div class="card login">
+    <h1>Create an account</h1>
+    <p class="muted">Choose the type of account you need.</p>
+    <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+    <form action="/register" method="POST">
+      <div class="roles" role="radiogroup" aria-label="Account type">
+        <input type="radio" id="r-student" name="role" value="student" <%= chosen === 'student' ? 'checked' : '' %>>
+        <label for="r-student" class="role-card"><span class="role-ico"></span><b>Student</b><small>Write reviews and save favourites</small></label>
+        <input type="radio" id="r-dev" name="role" value="developer" <%= chosen === 'developer' ? 'checked' : '' %>>
+        <label for="r-dev" class="role-card"><span class="role-ico"></span><b>Developer</b><small>Add and manage your own cafés</small></label>
+        <div class="hint hint-student">Students can rate and review any café and keep a list of favourites.</div>
+        <div class="hint hint-dev">Developers see and manage only the cafés they add. Other developers cannot see them; students and visitors can view them (read-only).</div>
+      </div>
+      <label>Username <small class="muted">(3-20 letters, numbers or _)</small>
+        <input name="name" required autofocus autocomplete="username" value="<%= form.name || '' %>"></label>
+      <label>Password <small class="muted">(at least 6 characters)</small>
+        <input type="password" name="password" required minlength="6" autocomplete="new-password"></label>
+      <label>Confirm password
+        <input type="password" name="confirm" required minlength="6" autocomplete="new-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Sign up</button>
+    </form>
+    <div class="login-links">
+      <a href="/login">Already have an account? Log in</a>
+      <a href="/list">Continue as a visitor (read-only) →</a>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

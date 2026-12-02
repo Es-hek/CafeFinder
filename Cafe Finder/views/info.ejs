@@ -1,0 +1,6 @@
+<%- include('partials/head', { title: title || 'Info' }) %>
+<div class="card center">
+  <div class="alert <%= kind === 'error' ? 'alert-error' : 'alert-ok' %>"><%= message %></div>
+  <a class="btn btn-primary" href="/list">Back to cafés</a>
+</div>
+<%- include('partials/foot') %>

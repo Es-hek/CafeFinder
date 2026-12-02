@@ -1,0 +1,8 @@
+<% /* expects: REGIONS, selected (district name) */ %>
+<% for (const r of Object.keys(REGIONS)) { %>
+  <optgroup label="<%= r %>">
+    <% for (const d of REGIONS[r]) { %>
+      <option value="<%= d %>" data-region="<%= r %>" <%= selected === d ? 'selected' : '' %>><%= d %></option>
+    <% } %>
+  </optgroup>
+<% } %>

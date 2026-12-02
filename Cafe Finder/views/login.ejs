@@ -1,0 +1,26 @@
+<%- include('partials/head', { title: 'Log in' }) %>
+<div class="login-wrap">
+  <div class="card login">
+    <h1>Log in</h1>
+    <p class="muted">Choose how you want to use Study Cafe Finder.</p>
+    <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+    <form action="/login" method="POST">
+      <div class="roles" role="radiogroup" aria-label="Account type">
+        <input type="radio" id="r-student" name="role" value="student" <%= chosen === 'student' ? 'checked' : '' %>>
+        <label for="r-student" class="role-card"><span class="role-ico"></span><b>Student</b><small>Write reviews and save favourites</small></label>
+        <input type="radio" id="r-dev" name="role" value="developer" <%= chosen === 'developer' ? 'checked' : '' %>>
+        <label for="r-dev" class="role-card"><span class="role-ico"></span><b>Developer</b><small>Manage cafés and moderate reviews</small></label>
+        <div class="hint hint-student">Demo student account: <code>student</code> / <code>student</code></div>
+        <div class="hint hint-dev">Demo developer account: <code>developer</code> / <code>developer</code></div>
+      </div>
+      <label>Username <input name="name" required autofocus autocomplete="username"></label>
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+    <div class="login-links">
+      <a href="/register">New here? Create a student or developer account</a>
+      <a href="/list">Continue as a visitor (read-only) →</a>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

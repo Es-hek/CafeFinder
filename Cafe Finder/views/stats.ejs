@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<h1>Dashboard <span class="muted small">your cafés · MongoDB aggregations</span></h1>
+<% const dist = (rows, labels) => rows.map(r => ({ label: labels ? (labels[r._id] || r._id) : r._id, n: r.n })); %>
+<div class="cards kpis">
+  <div class="card stat"><div class="muted small">Cafés</div><div class="big"><%= cafeCount %></div></div>
+  <div class="card stat"><div class="muted small">Reviews</div><div class="big"><%= reviewCount %></div></div>
+  <div class="card stat"><div class="muted small">Hidden by moderators</div><div class="big"><%= hiddenCount %></div></div>
+</div>
+
+<h2>Average rating per café</h2>
+<p class="muted small">Aggregation: <code>$match</code> visible reviews → <code>$group</code> by café with <code>$avg</code> → <code>$sort</code> → <code>$lookup</code> the café.</p>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Café</th><th>District</th><th>Average rating</th><th class="num">Reviews</th></tr></thead>
+    <tbody>
+      <% ranking.forEach((r, i) => { %>
+        <tr><td><%= i + 1 %></td><td><a class="strong" href="/details?_id=<%= r.cafeId %>"><%= r.name %></a></td><td><%= r.district %></td>
+          <td><span class="stars"><%= stars(r.avgRating) %></span> <b><%= r.avgRating.toFixed(2) %></b></td><td class="num"><%= r.reviews %></td></tr>
+      <% }) %>
+      <% if (!ranking.length) { %><tr><td colspan="5" class="muted">No reviews yet.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<h2>Cafés by region</h2>
+<% const maxCafes = Math.max(1, ...overview.byRegion.map(r => r.cafes)); %>
+<div class="cards">
+  <% for (const r of overview.byRegion) { %>
+    <div class="card stat">
+      <div class="muted small"><%= r._id || 'Unknown' %></div>
+      <div class="big"><%= r.cafes %> <small>cafés</small></div>
+      <div class="bar"><span style="width: <%= Math.round(r.cafes / maxCafes * 100) %>%"></span></div>
+      <div class="muted small"><%= r.totalSeats %> seats · avg <%= Math.round(r.avgSeats) %> per café</div>
+    </div>
+  <% } %>
+</div>
+
+<h2>Study features</h2>
+<div class="cards">
+  <% for (const [title, rows] of [
+      ['Power sockets', dist(overview.sockets, SOCKETS)],
+      ['Noise level', dist(overview.noise, NOISE)],
+      ['Price range', dist(overview.price, null).map(x => ({ label: '$'.repeat(x.label), n: x.n }))],
+      ['Wi-Fi', dist(overview.wifi, null).map(x => ({ label: x.label ? 'Free Wi-Fi' : 'No Wi-Fi', n: x.n }))]
+  ]) { const m = Math.max(1, ...rows.map(r => r.n)); %>
+    <div class="card stat">
+      <div class="muted small"><%= title %></div>
+      <% for (const r of rows) { %>
+        <div class="dist-row"><span><%= r.label %></span><div class="bar"><span style="width: <%= Math.round(r.n / m * 100) %>%"></span></div><span class="muted small"><%= r.n %></span></div>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<h2>By district</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Region</th><th>District</th><th class="num">Cafés</th><th class="num">Total seats</th></tr></thead>
+    <tbody>
+      <% for (const s of overview.byDistrict) { %>
+        <tr><td><%= s._id.region || '—' %></td><td><%= s._id.district || '—' %></td><td class="num"><%= s.cafes %></td><td class="num"><%= s.totalSeats %></td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/foot') %>

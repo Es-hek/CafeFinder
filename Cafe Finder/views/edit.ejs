@@ -1,0 +1,4 @@
+<%- include('partials/head', { title: 'Edit café' }) %>
+<h1>Edit <span class="muted"><%= cafe.name %></span></h1>
+<%- include('partials/form', { action: '/update', submitLabel: 'Save changes', cafe, error }) %>
+<%- include('partials/foot') %>

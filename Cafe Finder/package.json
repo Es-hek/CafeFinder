@@ -1,0 +1,13 @@
+{
+  "name": "comp3810sef-study-cafe-finder",
+  "description": "Study Cafe Finder (Hong Kong): Express, MongoDB, EJS, cookie-session, RESTful API",
+  "version": "2.1.0",
+  "engines": { "node": ">=18.0.0" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "mongodb": "^6.9.0"
+  }
+}

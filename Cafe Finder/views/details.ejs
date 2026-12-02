@@ -1,0 +1,126 @@
+<%- include('partials/head', { title: cafe.name }) %>
+<a class="back" href="/list">← <%= role === 'developer' ? 'My cafés' : 'All cafés' %></a>
+
+<div class="card detail">
+  <div class="detail-head">
+    <div>
+      <h1><%= cafe.name %></h1>
+      <div class="chips">
+        <span class="chip"><%= cafe.region %></span><span class="chip chip-alt"><%= cafe.district %></span>
+        <span class="open <%= isOpen(cafe) ? 'yes' : 'no' %>"><%= isOpen(cafe) ? 'Open now' : 'Closed now' %></span>
+        <% if (cafe.owner) { %><span class="muted small">Listed by <%= cafe.owner %></span><% } %>
+      </div>
+    </div>
+    <div class="actions">
+      <% if (role === 'student') { %>
+        <form action="/favourite" method="POST">
+          <input type="hidden" name="cafeId" value="<%= cafe._id %>">
+          <input type="hidden" name="back" value="<%= here %>">
+          <button class="btn <%= isFav ? 'btn-primary' : 'btn-ghost' %>" type="submit"><%= isFav ? ' Saved' : ' Save to favourites' %></button>
+        </form>
+      <% } %>
+      <% if (role === 'developer') { %>
+        <a class="btn btn-primary" href="/edit?_id=<%= cafe._id %>">Edit</a>
+        <form action="/delete" method="POST" data-msg="Delete this café and all of its reviews?" onsubmit="return confirm(this.dataset.msg)">
+          <input type="hidden" name="_id" value="<%= cafe._id %>">
+          <button class="btn btn-danger" type="submit">Delete</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (cafe.description) { %><p class="lead"><%= cafe.description %></p><% } %>
+
+  <div class="facts">
+    <div><span>Wi-Fi</span><b><%= cafe.wifi ? 'Free Wi-Fi' : 'No Wi-Fi' %></b></div>
+    <div><span>Power sockets</span><b><%= SOCKETS[cafe.sockets] %></b></div>
+    <div><span>Noise</span><b><%= NOISE[cafe.noise] %></b></div>
+    <div><span>Price</span><b><%= PRICE[cafe.priceRange] %></b></div>
+    <div><span>Opening hours</span><b><%= cafe.opensAt %>–<%= cafe.closesAt %></b></div>
+    <div><span>Seats</span><b><%= cafe.seats %></b></div>
+    <div><span>Address</span><b><%= cafe.address || '—' %></b></div>
+    <div><span>Phone</span><b><%= cafe.phone || '—' %></b></div>
+  </div>
+</div>
+
+<h2 id="reviews">Reviews &amp; ratings</h2>
+<div class="review-layout">
+  <div class="card summary">
+    <% if (cafe.ratingCount > 0) { %>
+      <div class="big"><%= Number(cafe.ratingAvg).toFixed(1) %><small> / 5</small></div>
+      <div class="stars"><%= stars(cafe.ratingAvg) %></div>
+      <div class="muted small"><%= cafe.ratingCount %> review<%= cafe.ratingCount === 1 ? '' : 's' %></div>
+      <div class="dist">
+        <% for (const s of [5,4,3,2,1]) { %>
+          <div class="dist-row"><span><%= s %>★</span>
+            <div class="bar"><span style="width: <%= Math.round((dist[s] || 0) / cafe.ratingCount * 100) %>%"></span></div>
+            <span class="muted small"><%= dist[s] || 0 %></span></div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="muted">No ratings yet. Be the first!</div>
+    <% } %>
+  </div>
+
+  <div class="card write">
+    <% if (role === 'student') { %>
+      <h3><%= own ? 'Your review' : 'Write a review' %></h3>
+      <% if (own && own.status === 'hidden') { %><div class="alert alert-error">A moderator has hidden your review, so it does not count towards the rating.</div><% } %>
+      <form action="/review" method="POST">
+        <input type="hidden" name="cafeId" value="<%= cafe._id %>">
+        <label>Rating
+          <select name="rating" required>
+            <option value="" disabled <%= own ? '' : 'selected' %>>Choose…</option>
+            <% for (const [n, t] of [[5,'Excellent'],[4,'Good'],[3,'OK'],[2,'Poor'],[1,'Bad']]) { %>
+              <option value="<%= n %>" <%= own && own.rating === n ? 'selected' : '' %>><%= n %> ★ – <%= t %></option>
+            <% } %>
+          </select>
+        </label>
+        <label>Comment <small class="muted">(how was it for studying?)</small>
+          <textarea name="comment" rows="3" maxlength="500"><%= own ? own.comment : '' %></textarea>
+        </label>
+        <div class="actions"><button class="btn btn-primary" type="submit"><%= own ? 'Update review' : 'Post review' %></button></div>
+      </form>
+    <% } else if (role === 'developer') { %>
+      <h3>Moderation</h3>
+      <p class="muted">Developers do not write reviews. Use <b>Hide</b> to remove a review from the public page and the rating, or <b>Delete</b> to remove it for good.</p>
+    <% } else { %>
+      <h3>Write a review</h3>
+      <p class="muted">Log in as a student to rate this café and share how it works for studying.</p>
+      <div class="actions"><a class="btn btn-primary" href="/login">Log in</a><a class="btn btn-ghost" href="/register">Sign up</a></div>
+    <% } %>
+  </div>
+</div>
+
+<div class="reviews">
+  <% if (!reviews.length) { %><div class="card center muted">No reviews to show.</div><% } %>
+  <% for (const r of reviews) { %>
+    <article class="card review <%= r.status === 'hidden' ? 'is-hidden' : '' %>">
+      <div class="review-head">
+        <span class="stars"><%= stars(r.rating) %></span>
+        <b><%= r.username %></b>
+        <span class="muted small"><%= fmtDate(r.createdAt) %></span>
+        <% if (r.status === 'hidden') { %><span class="badge hidden">hidden</span><% } %>
+      </div>
+      <% if (r.comment) { %><p><%= r.comment %></p><% } %>
+      <% if (role === 'developer' || (role === 'student' && r.username === user)) { %>
+        <div class="actions">
+          <% if (role === 'developer') { %>
+            <form action="/admin/review/status" method="POST">
+              <input type="hidden" name="_id" value="<%= r._id %>">
+              <input type="hidden" name="status" value="<%= r.status === 'hidden' ? 'visible' : 'hidden' %>">
+              <input type="hidden" name="back" value="<%= here %>#reviews">
+              <button class="btn btn-ghost btn-sm" type="submit"><%= r.status === 'hidden' ? 'Show again' : 'Hide' %></button>
+            </form>
+          <% } %>
+          <form action="/review/delete" method="POST" data-msg="Delete this review?" onsubmit="return confirm(this.dataset.msg)">
+            <input type="hidden" name="_id" value="<%= r._id %>">
+            <input type="hidden" name="back" value="<%= here %>#reviews">
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </div>
+      <% } %>
+    </article>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

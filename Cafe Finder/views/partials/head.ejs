@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Study Cafe Finder HK</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/list"> Study Cafe Finder <span>Hong Kong</span></a>
+  <nav>
+    <a href="/list" class="<%= page === 'list' ? 'active' : '' %>"><%= role === 'developer' ? 'My cafés' : 'Find cafés' %></a>
+    <% if (role === 'student') { %>
+      <a href="/list?fav=1" class="<%= page === 'favourites' ? 'active' : '' %>"> My favourites</a>
+    <% } %>
+    <% if (role === 'developer') { %>
+      <a href="/create" class="<%= page === 'create' ? 'active' : '' %>">Add café</a>
+      <a href="/admin/reviews" class="<%= page === 'reviews' ? 'active' : '' %>">Moderate reviews</a>
+      <a href="/stats" class="<%= page === 'stats' ? 'active' : '' %>">Dashboard</a>
+    <% } %>
+  </nav>
+  <div class="who">
+    <% if (user) { %>
+      <span class="badge <%= role %>"><%= role %></span>
+      <span class="uname"><%= user %></span>
+      <a class="btn btn-ghost btn-sm" href="/logout">Log out</a>
+    <% } else { %>
+      <a class="btn btn-ghost btn-sm" href="/register">Sign up</a>
+      <a class="btn btn-primary btn-sm" href="/login">Log in</a>
+    <% } %>
+  </div>
+</header>
+<main class="container">
+<% if (flash) { %><div class="alert alert-info" role="status"><%= flash %></div><% } %>
